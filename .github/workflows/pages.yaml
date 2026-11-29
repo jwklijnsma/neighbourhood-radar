@@ -42,7 +42,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","projects"]') }}
     env:
       MODE: ${{ (inputs.mode && inputs.mode != 'default') && inputs.mode || vars.PAGES_MODE || 'demo' }}
     steps:
@@ -113,7 +113,7 @@ jobs:
   deploy:
     needs: build
     if: needs.build.outputs.run == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","projects"]') }}
     permissions:
       pages: write
       id-token: write
