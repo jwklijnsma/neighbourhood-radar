@@ -41,7 +41,8 @@ jobs:
       - name: Install app and Playwright
         run: |
           pip install -r requirements.txt playwright
-          playwright install --with-deps chromium
+          # --with-deps needs root; the self-hosted runner has no sudo (its system libs are already there)
+          if sudo -n true 2>/dev/null; then playwright install --with-deps chromium; else playwright install chromium; fi
       - name: Start the app in demo mode
         env:
           OL_DEMO: "1"
