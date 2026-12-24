@@ -1,10 +1,11 @@
 # How it works
 
-```
-browser (React) ────/api/layers/{name}?lat&lon&radius_km──▶ FastAPI
-                                                              │  per-source TTL cache
-                                                              ▼  (one fetch serves all viewers)
-                       P2000 · NDW · OVapi · NS · adsb.lol/FR24 · CelesTrak · KNMI · …
+```mermaid
+flowchart LR
+  browser([Browser<br>React and Leaflet]) -- "/api/layers/{name}?lat&lon&radius_km" --> api[FastAPI]
+  api --> cache[(Per-source TTL cache<br>one fetch serves all viewers)]
+  cache --> src[P2000, NDW, OVapi, NS,<br>adsb.lol or FR24, CelesTrak, KNMI and more]
+  browser -. "map tiles" .-> pdok[PDOK base map]
 ```
 
 * Each source fetches **once for the whole configured region** (`OL_REGION_RADIUS_KM`
