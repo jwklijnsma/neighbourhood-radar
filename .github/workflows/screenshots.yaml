@@ -21,7 +21,9 @@ permissions:
 jobs:
   screenshots:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","projects"]') }}
+    # GitHub-hosted: Chromium needs system libraries (libnspr4 and others) that the
+    # self-hosted runner doesn't have and can't install without root.
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,8 +44,7 @@ jobs:
       - name: Install app and Playwright
         run: |
           pip install -r requirements.txt playwright
-          # --with-deps needs root; the self-hosted runner has no sudo (its system libs are already there)
-          if sudo -n true 2>/dev/null; then playwright install --with-deps chromium; else playwright install chromium; fi
+          playwright install --with-deps chromium
       - name: Start the app in demo mode
         env:
           OL_DEMO: "1"
